@@ -78,3 +78,7 @@ export function predire(cycles: Cycle[], profil: Profil, aujourdhui: string): Pr
 export function aujourdhui(): string {
   return versTexte(new Date()) ;
 }
+
+export function formatJour(date: string): string {
+  return versDate( date ).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+}

@@ -1,10 +1,3 @@
-/*
- * Les cycles viennent de l'API ; les prédictions sont calculées à partir
- * des cycles et du profil. Même modèle que usePanier.ts.
- *
- * ÉTAPE 0 : signatures seulement.
- * PERSONNE A : remplir les TODO (tâche A3), avec utils/calculs.ts (tâche A2).
- */
 import { ref, computed } from "vue";
 import type { Cycle, Prediction } from "@/types/cycle";
 import { useProfil } from "@/composables/useProfil";
