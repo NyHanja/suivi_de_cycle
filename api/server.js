@@ -132,9 +132,71 @@ async function router(req, res) {
   }
 
   // TODO personne A : POST /api/cycles          { debut }
-  // TODO personne A : PATCH /api/cycles/:id     { fin }
-  // TODO personne A : DELETE /api/cycles/:id    -> 204
-  //   (lire l'id avec : (r = chemin.match(/^\/api\/cycles\/(\d+)$/)) )
+    // POST /api/cycles   { debut: "2026-11-28" }
+  if (m === 'POST' && chemin === '/api/cycles') {
+    const corps = await lireCorps(req);
+    if (corps === null) return envoyer(res, 400, { message: 'JSON invalide.' });
+
+    const erreurs = {};
+    if (!estDate(corps.debut)) {
+      erreurs.debut = 'La date de debut est invalide';
+    }
+    else if (corps.debut > aujourdhui()) {
+      erreurs.debut = 'La date ne peut pas etre une date apres aujourd hui';
+    }
+    else if (cycles.some((c) => c.fin === null)) {          // ← corrigé
+      erreurs.debut = 'Le precedent cycle devrait etre termine avant d enregistrer un nouveau';
+    }
+
+    // Étape 5 : s'il y a au moins une erreur, on refuse    ← nouveau
+    if (Object.keys(erreurs).length) {
+      return envoyer(res, 422, { message: 'Donnees invalides.', erreurs });
+    }
+
+    // Étape 6 : on crée le cycle, on le garde, on le renvoie    ← nouveau
+    const cycle = {
+      id: prochainIdCycle++,
+      debut: corps.debut,
+      fin: null,
+    };
+    cycles.push(cycle);
+    return envoyer(res, 201, cycle);
+  }
+  // PATCH /api/cycles/:id   { fin: "2026-12-02" }
+  if (m === 'PATCH' && (r = chemin.match(/^\/api\/cycles\/(\d+)$/))) {
+    const cycle = cycles.find((c) => c.id === Number(r[1]));
+    if (!cycle) return envoyer(res, 404, { message: 'Cycle introuvable.' });
+
+    const corps = await lireCorps(req);
+    if (corps === null) return envoyer(res, 400, { message: 'JSON invalide.' });
+
+    const erreurs = {};
+    if (!estDate(corps.fin)) {
+      erreurs.fin = 'La date de fin est invalide';
+    }
+    else if (corps.fin < cycle.debut) {
+      erreurs.fin = 'La fin ne peut pas etre avant le debut des regles';
+    }
+    else if (corps.fin > aujourdhui()) {
+      erreurs.fin = 'La date ne peut pas etre une date apres aujourd hui';
+    }
+
+    if (Object.keys(erreurs).length) {
+      return envoyer(res, 422, { message: 'Données invalides.', erreurs });
+    }
+
+    cycle.fin = corps.fin;
+    return envoyer(res, 200, cycle);
+  }
+
+  // DELETE /api/cycles/:id
+  if (m === 'DELETE' && (r = chemin.match(/^\/api\/cycles\/(\d+)$/))) {
+    const existe = cycles.some((c) => c.id === Number(r[1]));
+    if (!existe) return envoyer(res, 404, { message: 'Cycle introuvable.' });
+
+    cycles = cycles.filter((c) => c.id !== Number(r[1]));
+    return envoyer(res, 204);
+  }
 
   /* ==================== JOURNAL (personne B) ===================== */
 
