@@ -1,4 +1,4 @@
 node_modules/
 dist/
 android/**/build/
-.gradle/
+.gradle/node_modules/

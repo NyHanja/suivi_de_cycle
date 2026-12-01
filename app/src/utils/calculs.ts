@@ -82,3 +82,17 @@ export function aujourdhui(): string {
 export function formatJour(date: string): string {
   return versDate( date ).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 }
+
+export function joursDuMois(annee: number, mois: number): (string | null)[] {
+  const nbJours = new Date( annee , mois , 0).getDate();
+  const vides = (new Date(annee, mois - 1, 1).getDay() + 6) % 7;
+
+  const cases: (string | null)[] = [];
+  for (let i = 0; i < vides ; i++) {
+    cases.push( null );
+  }
+  for (let j = 1; j <= nbJours ; j++) {
+    cases.push(versTexte(new Date(annee, mois - 1, j)));
+  }
+  return cases;
+}
