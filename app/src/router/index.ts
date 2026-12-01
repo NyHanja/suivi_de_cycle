@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import TabsPage from '@/views/TabsPage.vue';
+import { useProfil, restaurerProfil } from '@/composables/useProfil';
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/tabs/aujourdhui' },
@@ -28,5 +29,17 @@ const router = createRouter({
 });
 
 // Personne B ajoutera ici la garde : router.beforeEach(...) vers /bienvenue
+// Garde : tant que le profil n'est pas configuré, on reste sur /bienvenue
+router.beforeEach(async (to) => {
+  await restaurerProfil(); // attend la lecture du profil sur le téléphone
+  const { profil } = useProfil();
+
+  if (!profil.value.configure && to.path !== '/bienvenue') {
+    return '/bienvenue';
+  }
+  if (profil.value.configure && to.path === '/bienvenue') {
+    return '/tabs/aujourdhui';
+  }
+});
 
 export default router;

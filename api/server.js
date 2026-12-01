@@ -111,6 +111,41 @@ function avecSymptomes(entree) {
 }
 
 // Personne B : ajouter ici ses fonctions d'aide (ex. validerEntree).
+// Valeurs autorisées (les mêmes que les types Flux et Humeur de cycle.ts)
+const FLUX = ['leger', 'moyen', 'abondant'];
+const HUMEURS = ['bien', 'fatiguee', 'triste', 'irritable', 'anxieuse'];
+
+/** Renvoie un objet d'erreurs { champ: "texte" } ; vide si tout est correct. */
+function validerEntree(corps) {
+  const erreurs = {};
+
+  if (!estDate(corps.date)) {
+    erreurs.date = 'La date est absente ou invalide.';
+  }
+
+  // flux et humeur sont facultatifs (null), mais s'ils sont donnés ils doivent être dans la liste
+  if (corps.flux != null && !FLUX.includes(corps.flux)) {
+    erreurs.flux = `Le flux doit être : ${FLUX.join(', ')}.`;
+  }
+  if (corps.humeur != null && !HUMEURS.includes(corps.humeur)) {
+    erreurs.humeur = `L'humeur doit être : ${HUMEURS.join(', ')}.`;
+  }
+
+  // symptome_ids : facultatif, mais doit être un tableau d'identifiants qui existent
+  if (corps.symptome_ids !== undefined) {
+    if (!Array.isArray(corps.symptome_ids)) {
+      erreurs.symptome_ids = 'symptome_ids doit être un tableau.';
+    } else if (!corps.symptome_ids.every((id) => symptomes.some((s) => s.id === id))) {
+      erreurs.symptome_ids = 'Un des symptômes n\'existe pas.';
+    }
+  }
+
+  if (corps.note !== undefined && typeof corps.note !== 'string') {
+    erreurs.note = 'La note doit être un texte.';
+  }
+
+  return erreurs;
+}
 
 /* ------------------------------------------------------------------ */
 /*  Routes                                                             */
@@ -211,9 +246,43 @@ async function router(req, res) {
     return envoyer(res, 200, tries.map(avecSymptomes));
   }
 
-  // TODO personne B : GET /api/journal/:id
-  // TODO personne B : POST /api/journal         NouvelleEntree -> 201
-  // TODO personne B : DELETE /api/journal/:id   -> 204
+  // GET /api/journal/:id
+  if (m === 'GET' && (r = chemin.match(/^\/api\/journal\/(\d+)$/))) {
+    const entree = journal.find((e) => e.id === Number(r[1]));
+    if (!entree) return envoyer(res, 404, { message: 'Entrée introuvable.' });
+    return envoyer(res, 200, avecSymptomes(entree));
+  }
+
+  // POST /api/journal   { date, flux, humeur, symptome_ids, note }
+  if (m === 'POST' && chemin === '/api/journal') {
+    const corps = await lireCorps(req);
+    if (corps === null) return envoyer(res, 400, { message: 'JSON invalide.' });
+
+    const erreurs = validerEntree(corps);
+    if (Object.keys(erreurs).length) {
+      return envoyer(res, 422, { message: 'Données invalides.', erreurs });
+    }
+
+    const entree = {
+      id: prochainIdEntree++,
+      date: corps.date,
+      flux: corps.flux ?? null,
+      humeur: corps.humeur ?? null,
+      symptome_ids: corps.symptome_ids ?? [],
+      note: (corps.note ?? '').trim(),
+    };
+    journal.push(entree);
+    return envoyer(res, 201, avecSymptomes(entree)); // avec les symptômes complets
+  }
+
+  // DELETE /api/journal/:id
+  if (m === 'DELETE' && (r = chemin.match(/^\/api\/journal\/(\d+)$/))) {
+    const existe = journal.some((e) => e.id === Number(r[1]));
+    if (!existe) return envoyer(res, 404, { message: 'Entrée introuvable.' });
+
+    journal = journal.filter((e) => e.id !== Number(r[1]));
+    return envoyer(res, 204);
+  }
 
   /* =============================================================== */
 
