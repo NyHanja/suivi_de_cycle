@@ -1,52 +1,73 @@
 /*
  * Journal des symptômes, qui vient de l'API.
- * Même modèle que usePanier.ts.
- *
- * ÉTAPE 0 : signatures seulement.
- * PERSONNE B : remplir les TODO (tâche B6).
  */
 import { ref } from 'vue';
 import type { EntreeJournal, Flux, Humeur, NouvelleEntree, Symptome } from '@/types/cycle';
-// import api from '@/services/api';   // B : à décommenter
+import api from '@/services/api';
 
-// État partagé, déclaré EN DEHORS de la fonction.
 const entrees = ref<EntreeJournal[]>([]);
 const symptomes = ref<Symptome[]>([]);
 const chargement = ref(false);
 const erreur = ref<string | null>(null);
 
-/** 'leger' -> 'Léger'  (switch exhaustif, comme libelleStatut) */
-export function libelleFlux(flux: Flux): string {
-  // TODO B
-  return flux;
+function trier(liste: EntreeJournal[]): EntreeJournal[] {
+
+  return [...liste].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 }
 
-/** 'fatiguee' -> 'Fatiguée' */
+export function libelleFlux(flux: Flux): string {
+  switch (flux) {
+    case 'leger':
+      return 'Léger';
+    case 'moyen':
+      return 'Moyen';
+    case 'abondant':
+      return 'Abondant';
+  }
+}
+
 export function libelleHumeur(humeur: Humeur): string {
-  // TODO B
-  return humeur;
+  switch (humeur) {
+    case 'bien':
+      return 'Bien';
+    case 'fatiguee':
+      return 'Fatiguée';
+    case 'triste':
+      return 'Triste';
+    case 'irritable':
+      return 'Irritable';
+    case 'anxieuse':
+      return 'Anxieuse';
+  }
 }
 
 export function useJournal() {
-  /** GET /journal (toutes les entrées, la plus récente en premier). */
   async function charger(): Promise<void> {
-    // TODO B
+    chargement.value = true;
+    erreur.value = null;
+    try {
+      entrees.value = trier(await api.getJournal());
+    } catch {
+      erreur.value = "Impossible de joindre l'API. Est-elle lancée ?";
+    } finally {
+      chargement.value = false;
+    }
   }
 
-  /** GET /symptomes : le catalogue pour les cases à cocher. */
   async function chargerSymptomes(): Promise<void> {
-    // TODO B
+    if (symptomes.value.length > 0) return;
+    symptomes.value = await api.getSymptomes();
   }
 
-  /** POST /journal. Renvoie l'entrée créée. Laisse passer ErreurApi (422) pour la page. */
   async function ajouter(entree: NouvelleEntree): Promise<EntreeJournal> {
-    // TODO B : const creee = await api.creerEntree(entree); ...
-    throw new Error('ajouter : pas encore codé');
+    const creee = await api.creerEntree(entree);
+    entrees.value = trier([...entrees.value, creee]);
+    return creee;
   }
 
-  /** DELETE /journal/:id */
   async function supprimer(id: number): Promise<void> {
-    // TODO B
+    await api.supprimerEntree(id);
+    entrees.value = entrees.value.filter((e) => e.id !== id);
   }
 
   return { entrees, symptomes, chargement, erreur, charger, chargerSymptomes, ajouter, supprimer };
