@@ -1,32 +1,37 @@
-/*
- * Couleurs de l'application (charte ITUniversity).
- * Ionic utilise ces variables dans tous ses composants :
- * <ion-button color="primary">, <ion-badge color="secondary">...
- */
 :root {
-  --ion-color-primary: #222e76;
-  --ion-color-primary-rgb: 34, 46, 118;
+  /* Primaire : rose */
+  --ion-color-primary: #e11d74;
+  --ion-color-primary-rgb: 225, 29, 116;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #1e2868;
-  --ion-color-primary-tint: #384384;
+  --ion-color-primary-shade: #c61966;
+  --ion-color-primary-tint: #e43382;
 
-  --ion-color-secondary: #76b729;
-  --ion-color-secondary-rgb: 118, 183, 41;
-  --ion-color-secondary-contrast: #000000;
-  --ion-color-secondary-contrast-rgb: 0, 0, 0;
-  --ion-color-secondary-shade: #68a124;
-  --ion-color-secondary-tint: #84be3e;
+  /* Secondaire : violet */
+  --ion-color-secondary: #7c3aed;
+  --ion-color-secondary-rgb: 124, 58, 237;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #6d33d1;
+  --ion-color-secondary-tint: #8951ef;
 }
 
-/* En mode sombre, le bleu marine est trop foncé : on l'éclaircit */
 @media (prefers-color-scheme: dark) {
   :root {
-    --ion-color-primary: #8f9bea;
-    --ion-color-primary-rgb: 143, 155, 234;
-    --ion-color-primary-contrast: #000000;
-    --ion-color-primary-contrast-rgb: 0, 0, 0;
-    --ion-color-primary-shade: #7e88ce;
-    --ion-color-primary-tint: #9aa5ec;
+    /* Rose un peu plus lumineux sur fond sombre */
+    --ion-color-primary: #f472b6;
+    --ion-color-primary-rgb: 244, 114, 182;
+    --ion-color-primary-contrast: #1a0b14;
+    --ion-color-primary-contrast-rgb: 26, 11, 20;
+    --ion-color-primary-shade: #d764a0;
+    --ion-color-primary-tint: #f580bd;
+
+    /* Violet un peu plus clair pour garder un bon contraste */
+    --ion-color-secondary: #a78bfa;
+    --ion-color-secondary-rgb: 167, 139, 250;
+    --ion-color-secondary-contrast: #140c24;
+    --ion-color-secondary-contrast-rgb: 20, 12, 36;
+    --ion-color-secondary-shade: #937ad6;
+    --ion-color-secondary-tint: #b098fb;
   }
 }
