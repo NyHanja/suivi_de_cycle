@@ -2,8 +2,12 @@
  * Tous les appels à l'API passent par ce fichier.
  * Les pages n'utilisent jamais fetch() directement.
  * (Même structure que l'api.ts de la gargote, fiche 07.)
+ *
+ * Phase 2 : chaque requête envoie l'uid Firebase de l'utilisatrice connectée
+ * dans l'en-tête X-Utilisateur, pour que le serveur ne renvoie que SES données.
  */
 import type { Cycle, EntreeJournal, NouvelleEntree, Symptome } from '@/types/cycle';
+import { uidCourant } from '@/services/firebase';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
@@ -19,7 +23,7 @@ export class ErreurApi extends Error {
 
 async function requete<T>(chemin: string, options: RequestInit = {}): Promise<T> {
   const reponse = await fetch(BASE_URL + chemin, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Utilisateur': uidCourant() ?? '' },
     ...options,
   });
 
@@ -80,5 +84,17 @@ export default {
   /** DELETE /journal/:id : réponse 204, sans contenu */
   supprimerEntree(id: number): Promise<void> {
     return requete(`/journal/${id}`, { method: 'DELETE' });
+  },
+
+  /* ---------------- PHOTOS (personne B, phase 2) ---------------- */
+
+  /** POST /photos { image: "data:image/jpeg;base64,..." } -> { nom: "a8F3k-1733150000.jpg" } */
+  envoyerPhoto(image: string): Promise<{ nom: string }> {
+    return requete('/photos', { method: 'POST', body: JSON.stringify({ image }) });
+  },
+
+  /** Adresse à mettre dans <img :src> */
+  urlPhoto(nom: string): string {
+    return `${BASE_URL}/photos/${nom}`;
   },
 };

@@ -3,6 +3,7 @@ import { IonicVue } from '@ionic/vue';
 import App from './App.vue';
 import router from './router';
 import { restaurerProfil } from './composables/useProfil';
+import { restaurerSession } from './composables/useAuth';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
 defineCustomElements(window);
 
@@ -24,11 +25,21 @@ import '@ionic/vue/css/palettes/dark.system.css';
 /* Couleurs de l'application */
 import './theme/variables.css';
 
-const app = createApp(App)
-  .use(IonicVue)   // active Ionic dans Vue
-  .use(router);    // active la navigation
+/*
+ * Démarrage (phase 2). L'ordre compte :
+ * il faut savoir QUI est connectée avant de charger son profil,
+ * et avant que le routeur choisisse la première page (garde de connexion).
+ */
+async function demarrer(): Promise<void> {
+  await restaurerSession();   // ① qui est connectée ? (A)
+  await restaurerProfil();    // ② son profil (B)
 
-// On attend le routeur ET le profil enregistré avant d'afficher l'application
-Promise.all([router.isReady(), restaurerProfil()]).then(() => {
+  const app = createApp(App)
+    .use(IonicVue)   // active Ionic dans Vue
+    .use(router);    // active la navigation (la garde s'exécute ici)
+
+  await router.isReady();     // ③ le routeur a choisi la première page
   app.mount('#app');
-});
+}
+
+demarrer();

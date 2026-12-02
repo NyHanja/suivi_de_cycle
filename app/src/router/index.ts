@@ -5,6 +5,7 @@ import { useProfil, restaurerProfil } from '@/composables/useProfil';
 
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/tabs/aujourdhui' },
+  { path: '/connexion', component: () => import('@/views/ConnexionPage.vue') },
   { path: '/bienvenue', component: () => import('@/views/BienvenuePage.vue') },
   {
     path: '/tabs/',

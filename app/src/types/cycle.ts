@@ -25,6 +25,7 @@ export interface EntreeJournal {   // comme Commande
   humeur: Humeur | null;
   symptomes: Symptome[];
   note: string;
+  photo: string | null;  
 }
 
 export interface NouvelleEntree {  // comme NouvelleCommande
@@ -33,6 +34,7 @@ export interface NouvelleEntree {  // comme NouvelleCommande
   humeur: Humeur | null;
   symptome_ids: number[];
   note: string;
+  photo?: string | null;  
 }
 
 export interface Prediction {
