@@ -68,6 +68,18 @@
               <p>{{ existante.note }}</p>
             </ion-label>
           </ion-item>
+
+          <ion-item v-if="existante.photo">
+            <ion-label>
+              <h3>Photo</h3>
+              <img
+                :src="api.urlPhoto(existante.photo)"
+                :alt="`Photo de l'entrée du ${existante.date}`"
+                class="ion-margin-top"
+                style="max-width: 100%; border-radius: 8px;"
+              />
+            </ion-label>
+          </ion-item>
         </ion-list>
 
         <ion-button
@@ -157,6 +169,32 @@
           <p class="ion-padding-start">{{ erreurs.note }}</p>
         </ion-text>
 
+        <!-- Photo (bonus fiche 08 + B3) -->
+        <div class="ion-margin-top">
+          <ion-button expand="block" fill="outline" @click="choisirPhoto">
+            Ajouter une photo
+          </ion-button>
+
+          <div v-if="photoApercu" class="ion-margin-top">
+            <img
+              :src="photoApercu"
+              alt="Aperçu de la photo"
+              style="max-width: 100%; max-height: 240px; border-radius: 8px;"
+            />
+            <ion-button
+              size="small"
+              fill="clear"
+              color="medium"
+              @click="photoApercu = null"
+            >
+              Retirer la photo
+            </ion-button>
+          </div>
+        </div>
+        <ion-text v-if="erreurs.photo" color="danger">
+          <p class="ion-padding-start">{{ erreurs.photo }}</p>
+        </ion-text>
+
         <!-- 6. Enregistrer -->
         <ion-button
           expand="block"
@@ -199,9 +237,10 @@ import {
   useIonRouter,
   type CheckboxCustomEvent,
 } from '@ionic/vue';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import type { EntreeJournal, Flux, Humeur } from '@/types/cycle';
 import api, { ErreurApi } from '@/services/api';
-import { useJournal, libelleFlux, libelleHumeur } from '@/composables/useJournal';
+import { useJournal, libelleFlux, libelleHumeur, versBase64 } from '@/composables/useJournal';
 
 const route = useRoute();
 const ionRouter = useIonRouter();
@@ -225,8 +264,26 @@ const flux = ref<ChoixFlux>('aucun');
 const humeur = ref<ChoixHumeur>('aucune');
 const symptomeIds = ref<number[]>([]);
 const note = ref('');
+const photoApercu = ref<string | null>(null);
 const erreurs = ref<Record<string, string>>({});
 const envoi = ref(false);
+
+async function choisirPhoto(): Promise<void> {
+  try {
+    const result = await Camera.getPhoto({
+      source: CameraSource.Prompt,
+      resultType: CameraResultType.Uri,
+    });
+    if (result.webPath) {
+      photoApercu.value = result.webPath;
+    }
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (!msg.toLowerCase().includes('cancel')) {
+      await afficherToast("Impossible d'ouvrir la caméra ou la galerie.", 'warning');
+    }
+  }
+}
 
 function aujourdhui(): string {
   const d = new Date();
@@ -284,12 +341,20 @@ async function enregistrer(): Promise<void> {
   erreurs.value = {};
   envoi.value = true;
   try {
+    let nomPhoto: string | null = null;
+    if (photoApercu.value) {
+      const base64 = await versBase64(photoApercu.value);
+      const uploaded = await api.envoyerPhoto(base64);
+      nomPhoto = uploaded.nom;
+    }
+
     await ajouter({
       date: date.value,
       flux: flux.value === 'aucun' ? null : flux.value,
       humeur: humeur.value === 'aucune' ? null : humeur.value,
       symptome_ids: symptomeIds.value,
       note: note.value.trim(),
+      photo: nomPhoto,
     });
     await afficherToast('Entrée enregistrée', 'success');
     ionRouter.navigate('/tabs/journal', 'back', 'replace');
