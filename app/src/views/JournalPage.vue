@@ -29,6 +29,9 @@
       <!-- 3. La liste -->
       <ion-list v-else>
         <ion-item v-for="e in entreesFiltrees" :key="e.id" :router-link="`/tabs/journal/${e.id}`">
+          <ion-thumbnail v-if="e.photo" slot="start">
+            <img :src="api.urlPhoto(e.photo)" :alt="`Photo du ${e.date}`" />
+          </ion-thumbnail>
           <ion-label>
             <h2>{{ formatJour(e.date) }}</h2>
             <p v-if="e.flux !== null">Flux : {{ libelleFlux(e.flux) }}</p>
@@ -61,11 +64,12 @@ import { ref, computed } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonSpinner,
   IonText, IonButton, IonBadge, IonIcon, IonSearchbar, IonRefresher, IonRefresherContent,
-  IonFab, IonFabButton,
+  IonFab, IonFabButton, IonThumbnail,
   onIonViewWillEnter,
   type RefresherCustomEvent,
 } from '@ionic/vue';
 import { add } from 'ionicons/icons';
+import api from '@/services/api';
 import { useJournal, libelleFlux, libelleHumeur } from '@/composables/useJournal';
 
 const { entrees, chargement, erreur, charger } = useJournal();

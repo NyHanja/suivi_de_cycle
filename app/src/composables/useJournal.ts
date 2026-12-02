@@ -11,7 +11,6 @@ const chargement = ref(false);
 const erreur = ref<string | null>(null);
 
 function trier(liste: EntreeJournal[]): EntreeJournal[] {
-
   return [...liste].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 }
 
@@ -39,6 +38,26 @@ export function libelleHumeur(humeur: Humeur): string {
     case 'anxieuse':
       return 'Anxieuse';
   }
+}
+
+/** Convertit un webPath (ex. Camera.getPhoto / takePhoto) en chaîne data:...;base64,... */
+export async function versBase64(webPath: string): Promise<string> {
+  const res = await fetch(webPath);
+  const blob = await res.blob();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Erreur lors de la conversion en base64'));
+      }
+    };
+    reader.onerror = () => {
+      reject(new Error('Erreur lors de la conversion en base64'));
+    };
+    reader.readAsDataURL(blob);
+  });
 }
 
 export function useJournal() {

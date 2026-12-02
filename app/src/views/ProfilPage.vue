@@ -49,6 +49,16 @@
       <ion-button expand="block" fill="outline" color="danger" @click="confirmerReinitialisation">
         Effacer mes données
       </ion-button>
+      <ion-button
+        expand="block"
+        fill="outline"
+        color="medium"
+        class="ion-margin-top"
+        :disabled="deconnexionEnCours"
+        @click="seDeconnecter"
+      >
+        Se déconnecter
+      </ion-button>
 
       <!-- À propos -->
       <h3 class="ion-margin-top">À propos</h3>
@@ -76,13 +86,14 @@ const VERSION = '1.0.0';
 const AUTEURS = 'Njary et Ny Hanja';
 
 const ionRouter = useIonRouter();
-const { profil, enregistrerProfil, reinitialiser } = useProfil();
+const { profil, restaurerProfil, enregistrerProfil, reinitialiser, deconnecterProfil } = useProfil();
 
 // COPIE locale de l'état partagé : on n'écrit jamais directement dans profil.value
 const prenom = ref(profil.value.prenom);
 const dureeCycle = ref(profil.value.dureeCycle);
 const dureeRegles = ref(profil.value.dureeRegles);
 const erreurPrenom = ref('');
+const deconnexionEnCours = ref(false);
 
 // true si le formulaire est différent de ce qui est enregistré
 const aChange = computed<boolean>(
@@ -98,6 +109,11 @@ function remplirFormulaire(): void {
   dureeCycle.value = profil.value.dureeCycle;
   dureeRegles.value = profil.value.dureeRegles;
   erreurPrenom.value = '';
+}
+
+async function entrerSurProfil(): Promise<void> {
+  await restaurerProfil();
+  remplirFormulaire();
 }
 
 function changerCycle(event: RangeCustomEvent): void {
@@ -147,10 +163,23 @@ async function confirmerReinitialisation(): Promise<void> {
   if (role !== 'confirm') return;
 
   await reinitialiser();
+  remplirFormulaire();
   ionRouter.navigate('/bienvenue', 'root', 'replace');
 }
 
-onIonViewWillEnter(remplirFormulaire);
+async function seDeconnecter(): Promise<void> {
+  deconnexionEnCours.value = true;
+  try {
+    // Une fois useAuth() de la personne A fusionné, appelle deconnecter() de useAuth avant deconnecterProfil().
+    await deconnecterProfil();
+    await afficherToast('Déconnectée', 'medium');
+    ionRouter.navigate('/connexion', 'root', 'replace');
+  } finally {
+    deconnexionEnCours.value = false;
+  }
+}
+
+onIonViewWillEnter(entrerSurProfil);
 </script>
 
 <style scoped>
