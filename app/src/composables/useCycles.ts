@@ -48,6 +48,12 @@ export function useCycles() {
     cycles.value = cycles.value.filter((c) => c.id !== id); // ② garder tous les cycles SAUF celui-là
   }
 
+    /** Oublie les cycles en mémoire (à la déconnexion, pour ne pas montrer ceux d'une autre). */
+  function vider(): void {
+    cycles.value = [];
+    erreur.value = null;
+  }
+
   /** Le cycle dont les règles sont en cours (fin === null), ou null. */
   const cycleEnCours = computed<Cycle | null>(() => {
     return cycles.value.find((c) => c.fin === null) ?? null;
@@ -68,5 +74,6 @@ export function useCycles() {
     supprimer,
     cycleEnCours,
     prediction,
+    vider
   };
 }
