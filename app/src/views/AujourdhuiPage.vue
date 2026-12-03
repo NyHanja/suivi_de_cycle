@@ -43,6 +43,11 @@
         <ion-button expand="block" fill="outline" router-link="/tabs/journal/nouveau">
           Noter mes symptômes
         </ion-button>
+        <ion-item lines="none" class="ion-margin-top">
+          <ion-toggle :checked="actif" @ion-change="surChangementRappel($event.detail.checked)">
+            Me prevenir 2 jours avant mes regles
+          </ion-toggle>
+        </ion-item>
       </div>
 
       <div v-else class="ion-text-center">
@@ -60,7 +65,7 @@
 
 <script setup lang="ts">
 import type { RefresherCustomEvent } from '@ionic/core';
-import { onMounted, computed, ref } from 'vue';
+import { onMounted, computed, ref, watch } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
   IonSpinner, IonText, IonButton, toastController, IonRefresher, IonRefresherContent
@@ -68,10 +73,12 @@ import {
 import { useCycles } from '@/composables/useCycles';
 import { libellePhase, formatJour, aujourdhui } from '@/utils/calculs';
 import { ErreurApi } from '@/services/api';
+import { useRappels } from "@/composables/useRappels";
 
 const { charger, chargement, erreur, prediction, cycleEnCours,
   commencerRegles, terminerRegles
 } = useCycles();
+const { actif, restaurerRappel, programmerRappel, changerRappel, testerRappel } = useRappels();
 const dateDebut = ref<string>(aujourdhui());
 
 const texteRegles = computed(() => {
@@ -93,6 +100,13 @@ async function afficherToast(message: string, couleur: string): Promise<void> {
   });
   await toast.present();
 }
+
+async function surChangementRappel(valeur: boolean): Promise<void> {
+  const ok = await changerRappel(valeur, prediction.value);
+  if (!ok) await afficherToast("Autorise les notifications dans les reglages du telephone.", "warning");
+  else if (valeur) await afficherToast("Rappel active.", "secondary");
+}
+
 
 async function basculerRegles(): Promise<void> {
   try {
@@ -130,7 +144,13 @@ async function rafraichir(event: RefresherCustomEvent): Promise<void> {
   event.target.complete();   // arrête l'animation qui tourne
 }
 
-onMounted(charger);
+watch(prediction, (p) => programmerRappel(p));
+
+onMounted(async () => {
+  await charger();
+  await restaurerRappel();
+  await programmerRappel(prediction.value);
+});
 </script>
 <style scoped>
 .cercle {
