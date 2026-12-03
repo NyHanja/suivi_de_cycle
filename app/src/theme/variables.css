@@ -1,37 +1,641 @@
-:root {
-  /* Primaire : rose */
-  --ion-color-primary: #e11d74;
-  --ion-color-primary-rgb: 225, 29, 116;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #c61966;
-  --ion-color-primary-tint: #e43382;
+/* ==========================================================================
+   Thème de l'app (cycle menstruel) : rose / vert d'eau / violet, doux et chaud.
+   Un fichier, clair + sombre (suit le téléphone). Tous les contrastes texte
+   sur fond sont >= 4.5:1 (WCAG AA). À importer dans main.ts APRÈS
+   '@ionic/vue/css/palettes/dark.system.css'.
 
-  /* Secondaire : violet */
-  --ion-color-secondary: #7c3aed;
-  --ion-color-secondary-rgb: 124, 58, 237;
-  --ion-color-secondary-contrast: #ffffff;
-  --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #6d33d1;
-  --ion-color-secondary-tint: #8951ef;
+   Sommaire : 1. Police  2. Couleurs (clair)  3. Variables globales
+              4. Phases du cycle  5. Composants  6. Mode sombre  7. Utilitaires
+   ========================================================================== */
+
+/* ---------- 1. Police : Nunito si installée, sinon police du système ------- */
+:root {
+  --ion-font-family: 'Nunito Variable', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Rose un peu plus lumineux sur fond sombre */
-    --ion-color-primary: #f472b6;
-    --ion-color-primary-rgb: 244, 114, 182;
-    --ion-color-primary-contrast: #1a0b14;
-    --ion-color-primary-contrast-rgb: 26, 11, 20;
-    --ion-color-primary-shade: #d764a0;
-    --ion-color-primary-tint: #f580bd;
+/* ---------- 2. Couleurs : mode clair --------------------------------------- */
+:root {
+  --ion-color-primary: #c42a5f;
+  --ion-color-primary-rgb: 196, 42, 95;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #ac2554;
+  --ion-color-primary-tint: #ca3f6f;
+  --ion-color-secondary: #17796e;
+  --ion-color-secondary-rgb: 23, 121, 110;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #146a61;
+  --ion-color-secondary-tint: #2e867c;
+  --ion-color-tertiary: #6d4fd1;
+  --ion-color-tertiary-rgb: 109, 79, 209;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #6046b8;
+  --ion-color-tertiary-tint: #7c61d6;
+  --ion-color-success: #267c52;
+  --ion-color-success-rgb: 38, 124, 82;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #216d48;
+  --ion-color-success-tint: #3c8963;
+  --ion-color-warning: #965800;
+  --ion-color-warning-rgb: 150, 88, 0;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #844d00;
+  --ion-color-warning-tint: #a0691a;
+  --ion-color-danger: #cf3a24;
+  --ion-color-danger-rgb: 207, 58, 36;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #b63320;
+  --ion-color-danger-tint: #d44e3a;
+  --ion-color-medium: #7a6570;
+  --ion-color-medium-rgb: 122, 101, 112;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #6b5963;
+  --ion-color-medium-tint: #87747e;
+  --ion-color-light: #f6e9ed;
+  --ion-color-light-rgb: 246, 233, 237;
+  --ion-color-light-contrast: #2a1b23;
+  --ion-color-light-contrast-rgb: 42, 27, 35;
+  --ion-color-light-shade: #d8cdd1;
+  --ion-color-light-tint: #f7ebef;
+  --ion-color-dark: #2a1b23;
+  --ion-color-dark-rgb: 42, 27, 35;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #25181f;
+  --ion-color-dark-tint: #3f3239;
 
-    /* Violet un peu plus clair pour garder un bon contraste */
-    --ion-color-secondary: #a78bfa;
-    --ion-color-secondary-rgb: 167, 139, 250;
-    --ion-color-secondary-contrast: #140c24;
-    --ion-color-secondary-contrast-rgb: 20, 12, 36;
-    --ion-color-secondary-shade: #937ad6;
-    --ion-color-secondary-tint: #b098fb;
+  /* Fonds et textes */
+  --ion-background-color: #fdf5f7;
+  --ion-background-color-rgb: 253, 245, 247;
+  --ion-text-color: #2a1b23;
+  --ion-text-color-rgb: 42, 27, 35;
+
+  --ion-color-step-50: #f2eaec;
+  --ion-color-step-100: #e8dfe2;
+  --ion-color-step-150: #ddd4d7;
+  --ion-color-step-200: #d3c9cd;
+  --ion-color-step-250: #c8bec2;
+  --ion-color-step-300: #beb4b7;
+  --ion-color-step-350: #b3a9ad;
+  --ion-color-step-400: #a99ea2;
+  --ion-color-step-450: #9e9398;
+  --ion-color-step-500: #94888d;
+  --ion-color-step-550: #897d82;
+  --ion-color-step-600: #7e7278;
+  --ion-color-step-650: #74676d;
+  --ion-color-step-700: #695c63;
+  --ion-color-step-750: #5f5258;
+  --ion-color-step-800: #54474d;
+  --ion-color-step-850: #4a3c43;
+  --ion-color-step-900: #3f3138;
+  --ion-color-step-950: #35262e;
+
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --ion-toolbar-background: var(--ion-color-primary);
+  --ion-tab-bar-background: #ffffff;
+  --ion-border-color: #f0dce3;
+
+  /* Ombres douces teintées de rose (jamais de noir pur) */
+  --ombre-douce: 0 2px 10px rgba(122, 18, 53, 0.08);
+  --ombre-moyenne: 0 8px 24px rgba(122, 18, 53, 0.14);
+
+  /* Rayons et espacements réutilisables */
+  --rayon-s: 12px;
+  --rayon-m: 16px;
+  --rayon-l: 24px;
+}
+
+/* ---------- 3. Variables globales ------------------------------------------ */
+:root {
+  --ion-safe-area-top: env(safe-area-inset-top);
+  --ion-safe-area-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- 4. Phases du cycle (clair) -------------------------------------
+   Utilisation : background: var(--cycle-regles); color: var(--cycle-regles-texte);
+   "doux" = version pastel pour les pastilles / fonds, avec son texte lisible. */
+:root {
+  --cycle-regles: #c42a5f;
+  --cycle-regles-rgb: 196, 42, 95;
+  --cycle-regles-texte: #ffffff;
+  --cycle-regles-doux: #fbd9e3;
+  --cycle-regles-doux-texte: #7d1235;
+  --cycle-folliculaire: #6d4fd1;
+  --cycle-folliculaire-rgb: 109, 79, 209;
+  --cycle-folliculaire-texte: #ffffff;
+  --cycle-folliculaire-doux: #e9e2fb;
+  --cycle-folliculaire-doux-texte: #3b2a85;
+  --cycle-fertile: #17796e;
+  --cycle-fertile-rgb: 23, 121, 110;
+  --cycle-fertile-texte: #ffffff;
+  --cycle-fertile-doux: #cdeee9;
+  --cycle-fertile-doux-texte: #0c4a43;
+  --cycle-ovulation: #0e7490;
+  --cycle-ovulation-rgb: 14, 116, 144;
+  --cycle-ovulation-texte: #ffffff;
+  --cycle-ovulation-doux: #cdeaf3;
+  --cycle-ovulation-doux-texte: #0b4a5c;
+  --cycle-luteale: #b45309;
+  --cycle-luteale-rgb: 180, 83, 9;
+  --cycle-luteale-texte: #ffffff;
+  --cycle-luteale-doux: #fde7c4;
+  --cycle-luteale-doux-texte: #6b3d00;
+}
+
+/* ---------- 5. Composants --------------------------------------------------- */
+body {
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.005em;
+}
+
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.05rem; }
+
+/* Fond de page : léger dégradé rose très pâle */
+ion-content {
+  --background: var(--ion-background-color);
+}
+ion-content::part(background) {
+  background: linear-gradient(180deg, var(--ion-background-color) 0%, var(--ion-color-step-50) 100%);
+}
+
+/* En-tête : primaire plein, coins du bas arrondis, ombre douce */
+ion-header ion-toolbar {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+  --border-width: 0;
+  --min-height: 52px;
+}
+ion-header ion-toolbar ion-title {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+ion-header::after { display: none; }
+ion-header.header-md { box-shadow: var(--ombre-moyenne); }
+
+/* Boutons : pilule, texte non capitalisé, appui discret */
+ion-button {
+  --border-radius: 999px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  --box-shadow: none;
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  min-height: 48px;
+}
+ion-button[fill='solid']:not([disabled]) { --box-shadow: 0 4px 14px rgba(var(--ion-color-primary-rgb), 0.28); }
+ion-button[color='danger'][fill='solid']:not([disabled]) { --box-shadow: 0 4px 14px rgba(var(--ion-color-danger-rgb), 0.28); }
+ion-button[fill='outline'] { --border-width: 2px; }
+ion-button[fill='clear'] { --box-shadow: none; }
+ion-button.button-small { min-height: 34px; --padding-top: 6px; --padding-bottom: 6px; }
+ion-button[size='large'] { min-height: 56px; font-size: 1.05rem; }
+ion-button ion-icon[slot='icon-only'] { font-size: 1.6rem; }
+ion-buttons ion-button { min-height: 0; --padding-top: 0; --padding-bottom: 0; --box-shadow: none; }
+
+/* Listes en cartes arrondies ("inset") */
+ion-list { background: transparent; }
+ion-list[inset] {
+  --ion-item-background: var(--ion-card-background);
+  margin: 8px 16px 16px;
+  border-radius: var(--rayon-m);
+  box-shadow: var(--ombre-douce);
+  overflow: hidden;
+}
+ion-list-header {
+  --color: var(--ion-color-step-600);
+  min-height: 40px;
+  padding-top: 8px;
+  padding-inline: 20px;
+}
+ion-list-header ion-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+ion-item {
+  --border-color: var(--ion-border-color);
+  --padding-start: 16px;
+  --inner-padding-end: 16px;
+  --min-height: 56px;
+  --background-activated: var(--ion-color-step-100);
+  --background-hover: var(--ion-color-step-100);
+  --highlight-color-focused: var(--ion-color-primary);
+}
+ion-item ion-label h2, ion-item ion-label h3 { margin: 0 0 2px; font-weight: 700; color: var(--ion-text-color); }
+ion-item ion-label p { color: var(--ion-color-step-600); font-size: 0.88rem; line-height: 1.35; }
+ion-item ion-icon[slot='start'] { font-size: 1.5rem; margin-inline-end: 14px; }
+
+/* Cartes */
+ion-card {
+  --background: var(--ion-card-background);
+  margin: 12px 16px;
+  border-radius: var(--rayon-l);
+  box-shadow: var(--ombre-douce);
+}
+ion-card-title { font-weight: 800; }
+ion-card-subtitle { color: var(--ion-color-primary); font-weight: 700; letter-spacing: 0.06em; }
+
+/* Barre d'onglets : flottante et sobre, icône active en primaire */
+ion-tab-bar {
+  --background: var(--ion-tab-bar-background);
+  --border: 0;
+  --color: var(--ion-color-step-600);
+  --color-selected: var(--ion-color-primary);
+  height: 62px;
+  padding-top: 4px;
+  box-shadow: 0 -4px 18px rgba(122, 18, 53, 0.08);
+}
+ion-tab-button {
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  font-weight: 700;
+  font-size: 0.72rem;
+  transition: color 0.2s ease;
+}
+ion-tab-button ion-icon { font-size: 1.55rem; transition: transform 0.2s ease; }
+ion-tab-button.tab-selected ion-icon { transform: translateY(-1px) scale(1.12); }
+ion-tab-button.tab-selected ion-label { font-weight: 800; }
+
+/* Segment : fond doux, bouton actif plein */
+ion-segment {
+  --background: var(--ion-color-step-100);
+  border-radius: 999px;
+  padding: 3px;
+  min-height: 44px;
+}
+ion-segment-button {
+  --color: var(--ion-color-step-700);
+  --color-checked: var(--ion-color-primary-contrast);
+  --indicator-color: var(--ion-color-primary);
+  --indicator-box-shadow: 0 3px 10px rgba(var(--ion-color-primary-rgb), 0.35);
+  --border-radius: 999px;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  min-height: 38px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+ion-segment-button::part(indicator) { padding: 0; top: 0; bottom: 0; height: 100%; }
+ion-segment-button::part(indicator-background) { height: 100%; border-radius: 999px; background: var(--ion-color-primary); }
+ion-segment-button.segment-button-checked { --color: var(--ion-color-primary-contrast); }
+ion-segment-button ion-label { font-size: 0.88rem; }
+
+/* Pastilles (symptômes / humeurs) : grandes zones tactiles */
+ion-chip {
+  --background: var(--ion-color-step-100);
+  --color: var(--ion-color-step-800);
+  min-height: 38px;
+  margin: 4px 6px 4px 0;
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+ion-chip:active { transform: scale(0.96); }
+ion-chip[outline='true'], ion-chip.chip-outline { border-width: 1.5px; background: transparent; }
+ion-chip.ion-color:not(.chip-outline) {
+  --background: var(--ion-color-base);
+  --color: var(--ion-color-contrast);
+  box-shadow: 0 2px 8px rgba(var(--ion-color-base-rgb), 0.3);
+}
+
+/* Interrupteurs, cases, boutons radio */
+ion-toggle {
+  --track-background: var(--ion-color-step-250);
+  --track-background-checked: var(--ion-color-primary);
+  --handle-background: #ffffff;
+  --handle-background-checked: #ffffff;
+  --handle-box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  font-weight: 700;
+}
+ion-checkbox {
+  --size: 24px;
+  --border-radius: 8px;
+  --border-color: var(--ion-color-step-400);
+  --border-color-checked: var(--ion-color-primary);
+  --background-checked: var(--ion-color-primary);
+  --checkmark-color: var(--ion-color-primary-contrast);
+  font-weight: 600;
+}
+ion-radio { --color: var(--ion-color-step-400); --color-checked: var(--ion-color-primary); }
+ion-range {
+  --bar-background: var(--ion-color-step-200);
+  --bar-background-active: var(--ion-color-primary);
+  --bar-height: 6px;
+  --bar-border-radius: 6px;
+  --knob-background: var(--ion-color-primary);
+  --knob-size: 26px;
+  --pin-background: var(--ion-color-primary);
+  --pin-color: var(--ion-color-primary-contrast);
+}
+
+/* Champs de saisie : contour 2px, focus primaire, rayon généreux */
+ion-input, ion-textarea, ion-select {
+  --border-radius: var(--rayon-s);
+  --border-width: 1.5px;
+  --border-color: var(--ion-color-step-300);
+  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-valid: var(--ion-color-success);
+  --highlight-color-invalid: var(--ion-color-danger);
+  --background: var(--ion-card-background);
+  --padding-start: 14px;
+  --padding-end: 14px;
+  min-height: 54px;
+}
+ion-input.ion-touched.ion-invalid, ion-textarea.ion-touched.ion-invalid { --border-color: var(--ion-color-danger); }
+ion-textarea { margin-top: 12px; }
+ion-searchbar {
+  --background: var(--ion-card-background);
+  --border-radius: 999px;
+  --box-shadow: var(--ombre-douce);
+  --color: var(--ion-text-color);
+  --placeholder-color: var(--ion-color-step-550);
+  --icon-color: var(--ion-color-step-600);
+  --clear-button-color: var(--ion-color-step-600);
+  padding: 8px 16px;
+}
+
+/* Calendrier */
+ion-datetime {
+  --background: var(--ion-card-background);
+  --background-rgb: 255, 255, 255;
+  --title-color: var(--ion-color-primary);
+  --wheel-highlight-background: var(--ion-color-step-100);
+  width: auto;
+  max-width: 420px;
+  margin: 12px auto;
+  border-radius: var(--rayon-l);
+  box-shadow: var(--ombre-douce);
+}
+ion-datetime::part(calendar-day) { font-weight: 600; border-radius: 50%; }
+ion-datetime::part(calendar-day today) { color: var(--ion-color-primary); font-weight: 800; }
+ion-datetime::part(month-year-button) { font-weight: 800; }
+ion-datetime::part(weekday) { font-weight: 800; color: var(--ion-color-step-600); text-transform: uppercase; font-size: 0.75rem; }
+
+/* Bouton flottant */
+ion-fab-button {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --color: var(--ion-color-primary-contrast);
+  --box-shadow: 0 8px 20px rgba(var(--ion-color-primary-rgb), 0.45);
+  --border-radius: 20px;
+  width: 60px;
+  height: 60px;
+}
+
+/* Alertes, toasts, modales */
+ion-alert {
+  --background: var(--ion-card-background);
+  --max-width: 320px;
+  --backdrop-opacity: 0.55;
+}
+ion-alert .alert-wrapper { border-radius: var(--rayon-l); box-shadow: var(--ombre-moyenne); }
+ion-alert .alert-title { font-weight: 800; }
+ion-alert .alert-button { font-weight: 800; text-transform: none; color: var(--ion-color-primary); }
+ion-alert .alert-button.ion-color-danger, ion-alert .alert-button-role-destructive { color: var(--ion-color-danger); }
+ion-toast {
+  --border-radius: var(--rayon-m);
+  --box-shadow: var(--ombre-moyenne);
+  --button-color: currentColor;
+  font-weight: 700;
+}
+ion-toast::part(message) { font-weight: 700; }
+ion-modal { --border-radius: var(--rayon-l); --background: var(--ion-background-color); }
+ion-popover { --background: var(--ion-card-background); --box-shadow: var(--ombre-moyenne); --width: 260px; }
+ion-action-sheet { --background: var(--ion-card-background); --button-color: var(--ion-color-primary); }
+
+/* Divers */
+ion-spinner { color: var(--ion-color-primary); --color: var(--ion-color-primary); }
+ion-refresher-content { --color: var(--ion-color-primary); }
+ion-progress-bar { --background: var(--ion-color-step-150); --progress-background: var(--ion-color-primary); border-radius: 999px; height: 8px; }
+ion-badge { --padding-start: 8px; --padding-end: 8px; font-weight: 800; border-radius: 999px; }
+ion-note { color: var(--ion-color-step-600); }
+ion-text[color='medium'] p, p.ion-color-medium { color: var(--ion-color-step-600); }
+a { color: var(--ion-color-primary); font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+ion-back-button { --color: var(--ion-color-primary-contrast); font-weight: 700; }
+ion-skeleton-text { --background-rgb: var(--ion-text-color-rgb); border-radius: 8px; }
+
+/* Focus clavier bien visible (accessibilité) */
+:focus-visible { outline: 3px solid rgba(var(--ion-color-primary-rgb), 0.55); outline-offset: 2px; }
+ion-item:focus-visible, ion-button:focus-visible { outline-offset: -2px; }
+
+/* Réduire les animations si le téléphone le demande */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- 6. Mode sombre (suit le réglage du téléphone) ------------------ */
+@media (prefers-color-scheme: dark) {
+  :root, :root.ios, :root.md {
+  --ion-color-primary: #ff7ba5;
+  --ion-color-primary-rgb: 255, 123, 165;
+  --ion-color-primary-contrast: #1a0610;
+  --ion-color-primary-contrast-rgb: 26, 6, 16;
+  --ion-color-primary-shade: #e06c91;
+  --ion-color-primary-tint: #ff88ae;
+  --ion-color-secondary: #4fd1c1;
+  --ion-color-secondary-rgb: 79, 209, 193;
+  --ion-color-secondary-contrast: #04201d;
+  --ion-color-secondary-contrast-rgb: 4, 32, 29;
+  --ion-color-secondary-shade: #46b8aa;
+  --ion-color-secondary-tint: #61d6c7;
+  --ion-color-tertiary: #a58bff;
+  --ion-color-tertiary-rgb: 165, 139, 255;
+  --ion-color-tertiary-contrast: #150b3d;
+  --ion-color-tertiary-contrast-rgb: 21, 11, 61;
+  --ion-color-tertiary-shade: #917ae0;
+  --ion-color-tertiary-tint: #ae97ff;
+  --ion-color-success: #5fd39a;
+  --ion-color-success-rgb: 95, 211, 154;
+  --ion-color-success-contrast: #042a18;
+  --ion-color-success-contrast-rgb: 4, 42, 24;
+  --ion-color-success-shade: #54ba88;
+  --ion-color-success-tint: #6fd7a4;
+  --ion-color-warning: #ffbf47;
+  --ion-color-warning-rgb: 255, 191, 71;
+  --ion-color-warning-contrast: #2b1c00;
+  --ion-color-warning-contrast-rgb: 43, 28, 0;
+  --ion-color-warning-shade: #e0a83e;
+  --ion-color-warning-tint: #ffc559;
+  --ion-color-danger: #ff7a63;
+  --ion-color-danger-rgb: 255, 122, 99;
+  --ion-color-danger-contrast: #350a02;
+  --ion-color-danger-contrast-rgb: 53, 10, 2;
+  --ion-color-danger-shade: #e06b57;
+  --ion-color-danger-tint: #ff8773;
+  --ion-color-medium: #b9a5b0;
+  --ion-color-medium-rgb: 185, 165, 176;
+  --ion-color-medium-contrast: #1a1019;
+  --ion-color-medium-contrast-rgb: 26, 16, 25;
+  --ion-color-medium-shade: #a3919b;
+  --ion-color-medium-tint: #c0aeb8;
+  --ion-color-light: #3a2d3d;
+  --ion-color-light-rgb: 58, 45, 61;
+  --ion-color-light-contrast: #f7ecf1;
+  --ion-color-light-contrast-rgb: 247, 236, 241;
+  --ion-color-light-shade: #332836;
+  --ion-color-light-tint: #4e4250;
+  --ion-color-dark: #f7ecf1;
+  --ion-color-dark-rgb: 247, 236, 241;
+  --ion-color-dark-contrast: #181019;
+  --ion-color-dark-contrast-rgb: 24, 16, 25;
+  --ion-color-dark-shade: #d9d0d4;
+  --ion-color-dark-tint: #f8eef2;
+
+    --ion-background-color: #181019;
+    --ion-background-color-rgb: 24, 16, 25;
+    --ion-text-color: #f7ecf1;
+    --ion-text-color-rgb: 247, 236, 241;
+
+  --ion-color-step-50: #231b24;
+  --ion-color-step-100: #2e262f;
+  --ion-color-step-150: #393139;
+  --ion-color-step-200: #453c44;
+  --ion-color-step-250: #50474f;
+  --ion-color-step-300: #5b525a;
+  --ion-color-step-350: #665d65;
+  --ion-color-step-400: #71686f;
+  --ion-color-step-450: #7c737a;
+  --ion-color-step-500: #887e85;
+  --ion-color-step-550: #938990;
+  --ion-color-step-600: #9e949b;
+  --ion-color-step-650: #a99fa5;
+  --ion-color-step-700: #b4aab0;
+  --ion-color-step-750: #bfb5bb;
+  --ion-color-step-800: #cac0c6;
+  --ion-color-step-850: #d6cbd1;
+  --ion-color-step-900: #e1d6db;
+  --ion-color-step-950: #ece1e6;
+
+    --ion-item-background: #251a29;
+    --ion-card-background: #251a29;
+    --ion-toolbar-background: #251a29;
+    --ion-tab-bar-background: #1f1523;
+    --ion-border-color: #3a2d3d;
+
+    --ombre-douce: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --ombre-moyenne: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  --cycle-regles: #ff7ba5;
+  --cycle-regles-rgb: 255, 123, 165;
+  --cycle-regles-texte: #1a0610;
+  --cycle-regles-doux: #4a1a30;
+  --cycle-regles-doux-texte: #ffc2d6;
+  --cycle-folliculaire: #a58bff;
+  --cycle-folliculaire-rgb: 165, 139, 255;
+  --cycle-folliculaire-texte: #150b3d;
+  --cycle-folliculaire-doux: #2f2658;
+  --cycle-folliculaire-doux-texte: #d8ccff;
+  --cycle-fertile: #4fd1c1;
+  --cycle-fertile-rgb: 79, 209, 193;
+  --cycle-fertile-texte: #04201d;
+  --cycle-fertile-doux: #12403b;
+  --cycle-fertile-doux-texte: #a8efe6;
+  --cycle-ovulation: #5cc8e6;
+  --cycle-ovulation-rgb: 92, 200, 230;
+  --cycle-ovulation-texte: #04222c;
+  --cycle-ovulation-doux: #12384a;
+  --cycle-ovulation-doux-texte: #b4e6f5;
+  --cycle-luteale: #ffbf47;
+  --cycle-luteale-rgb: 255, 191, 71;
+  --cycle-luteale-texte: #2b1c00;
+  --cycle-luteale-doux: #4a3410;
+  --cycle-luteale-doux-texte: #ffe0a3;
   }
+
+  /* En-tête sombre : fond carte + titre rose, plus reposant que le rose plein */
+  ion-header ion-toolbar.ion-color.ion-color {
+    --background: #251a29;
+    --color: var(--ion-color-primary);
+    --ion-color-base: #251a29 !important;
+    --ion-color-contrast: var(--ion-color-primary) !important;
+  }
+  ion-header ion-toolbar ion-title { color: var(--ion-color-primary); }
+  ion-back-button { --color: var(--ion-color-primary); }
+  ion-header.header-md { box-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
+
+  ion-tab-bar { box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.45); }
+  ion-button[fill='solid']:not([disabled]) { --box-shadow: 0 4px 16px rgba(var(--ion-color-primary-rgb), 0.22); }
+  ion-datetime { --background-rgb: 37, 26, 41; }
+  ion-toggle { --handle-background: #f7ecf1; --handle-background-checked: #1a0610; }
+  ion-chip.ion-color:not(.chip-outline) { box-shadow: none; }
+  ion-fab-button { --box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); }
+  ion-alert .alert-wrapper { border: 1px solid var(--ion-border-color); }
+}
+
+/* ---------- 7. Utilitaires et classes prêtes à l'emploi --------------------- */
+/* Le grand cercle de l'accueil : <div class="cercle phase-regles"> */
+.cercle {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  margin: 8px auto 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-medium);
+  color: var(--ion-color-medium-contrast);
+  box-shadow: 0 0 0 10px rgba(var(--ion-color-medium-rgb), 0.15), var(--ombre-moyenne);
+}
+.cercle .petit { font-size: 0.95rem; font-weight: 700; opacity: 0.92; text-transform: uppercase; letter-spacing: 0.12em; }
+.cercle .grand { font-size: 3.6rem; font-weight: 800; line-height: 1; }
+.phase-regles { background: var(--cycle-regles); color: var(--cycle-regles-texte); box-shadow: 0 0 0 10px rgba(var(--cycle-regles-rgb), 0.18), var(--ombre-moyenne); }
+.phase-folliculaire { background: var(--cycle-folliculaire); color: var(--cycle-folliculaire-texte); box-shadow: 0 0 0 10px rgba(var(--cycle-folliculaire-rgb), 0.18), var(--ombre-moyenne); }
+.phase-fertile { background: var(--cycle-fertile); color: var(--cycle-fertile-texte); box-shadow: 0 0 0 10px rgba(var(--cycle-fertile-rgb), 0.18), var(--ombre-moyenne); }
+.phase-ovulation { background: var(--cycle-ovulation); color: var(--cycle-ovulation-texte); box-shadow: 0 0 0 10px rgba(var(--cycle-ovulation-rgb), 0.18), var(--ombre-moyenne); }
+.phase-luteale { background: var(--cycle-luteale); color: var(--cycle-luteale-texte); box-shadow: 0 0 0 10px rgba(var(--cycle-luteale-rgb), 0.18), var(--ombre-moyenne); }
+
+/* Petite étiquette de phase : <span class="etiquette etiquette-regles">Règles</span> */
+.etiquette { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
+.etiquette-regles { background: var(--cycle-regles-doux); color: var(--cycle-regles-doux-texte); }
+.etiquette-folliculaire { background: var(--cycle-folliculaire-doux); color: var(--cycle-folliculaire-doux-texte); }
+.etiquette-fertile { background: var(--cycle-fertile-doux); color: var(--cycle-fertile-doux-texte); }
+.etiquette-ovulation { background: var(--cycle-ovulation-doux); color: var(--cycle-ovulation-doux-texte); }
+.etiquette-luteale { background: var(--cycle-luteale-doux); color: var(--cycle-luteale-doux-texte); }
+
+/* Légende du calendrier : <span><i class="point point-regles"></i>Règles</span> */
+.point { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.point-regles { background: var(--cycle-regles); }
+.point-prevu { background: var(--cycle-regles-doux); box-shadow: inset 0 0 0 1.5px var(--cycle-regles); }
+.point-fertile { background: var(--cycle-fertile-doux); box-shadow: inset 0 0 0 1.5px var(--cycle-fertile); }
+
+/* Carte "message" (avertissement, conseil) */
+.encart {
+  margin: 12px 16px;
+  padding: 14px 16px;
+  border-radius: var(--rayon-m);
+  background: var(--ion-color-step-100);
+  color: var(--ion-color-step-800);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* Textes secondaires lisibles partout */
+.avertissement, .legende { color: var(--ion-color-step-600); }
+
+/* Bloc d'erreur (API injoignable, etc.) */
+.erreur {
+  margin: 16px;
+  padding: 16px;
+  border-radius: var(--rayon-m);
+  background: rgba(var(--ion-color-danger-rgb), 0.1);
+  border: 1.5px solid rgba(var(--ion-color-danger-rgb), 0.45);
+  color: var(--ion-text-color);
+  text-align: center;
 }
